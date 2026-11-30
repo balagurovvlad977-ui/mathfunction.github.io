@@ -1,0 +1,165 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Построение графиков функций</title>
+<style>
+
+body
+{
+	margin:0;
+	background-color:#050;
+	color:#fff;
+}
+
+#function
+{
+	position:fixed;
+	top:30px;
+	left:0;
+	background-color:#050;
+	color:#fff;
+	border:1px #fff solid;
+	backdrop-filter:blur(10px);
+	z-index:2;
+}
+
+#center
+{
+	position:fixed;
+	background-color:#f00;
+	width:2vw;
+	height:2vh;
+	left:49vw;
+	top:49vh;
+	z-index:-1;
+}
+
+#graphic
+{
+	pointer-events:none;
+	position:fixed;
+	z-index:1;
+	width:100vw;
+	height:100vh;
+}
+
+#formuls
+{
+	background-color:#050;
+	color:#fff;
+	border:1px #fff solid;
+	backdrop-filter:blur(10px);
+	position:fixed;
+	top:0;
+	right:10px;
+}
+
+
+</style>
+</head>
+<body>
+
+<canvas id="graphic"></canvas>
+<textarea id="function"></textarea>
+<div id="formuls">
+
+<p>Лучевое шоу : y = x/y + (1 + x/abs(x)) * sin(x * 0.1) * 5</p>
+<p>Волновое безобразие : y = y/x + (sin(x * 0.1) * 50)</p>
+<p>Стандартная окружность : y = (y / abs(y)) * abs(sqrt(10000 - x * x))</p>
+<p>Умопомрачительный эффект : y = sin(x * 0.1) * 5 + x/y + y/sin(x * 0.01) * 10</p>
+
+</div>
+<button onclick="setFunction(document.getElementById('function').value)">Установить функцию</button>
+<div id="center"></div>
+
+<script>
+//ПЕРЕМЕННЫЕ
+const canvas = document.getElementById('graphic');
+const ctx = canvas.getContext('2d');
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+
+let size = 500;
+
+
+var formul;
+
+//ФУНКЦИЯ ДЛЯ РАЗМЕРА КАНВАСА
+function setSize()
+{
+	width = window.innerWidth;
+	height = window.innerHeight;
+	canvas.width = width;
+	canvas.height = height;
+}
+
+//СОЗДАЕМ ФУНКЦИЮ ДЛЯ ВЫЧЕСЛЕННИЙ
+function setFunction(funct)
+{
+	formul = new Function('x','y',`
+	with (Math) 
+	{
+		${funct};
+		return [x,y];
+	}
+	`);
+	drawFunction();
+}
+
+
+function drawFunction()
+{
+	const imgData = ctx.createImageData(width,height);
+	const pixels = imgData.data;
+
+	const centerX = Math.floor(width / 2);
+	const centerY = Math.floor(height / 2);
+
+	for(let startX = -size;startX < size;startX++)
+	{
+		for(let startY = -size;startY < size;startY++)
+		{
+			const xy = formul(startX,startY);
+
+			const x = Math.round(centerX + xy[0]);
+			const y = Math.round(centerY - xy[1]);
+
+			if(!(x >= 0 && x < width && y >= 0 && y < height))continue;
+
+			const i = (y * width + x) * 4;
+
+			pixels[i] = 255;
+			pixels[i + 1] = 255;
+			pixels[i + 2] = 255;
+			pixels[i + 3] = 255;
+		}
+	}
+	ctx.putImageData(imgData,0,0);
+}
+
+
+
+
+setSize();
+
+
+window.addEventListener('resize',(e)=>{
+	setSize();
+});
+
+
+
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
